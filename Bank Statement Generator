@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SBI Statement Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#0b6fb2;
+      --ink:#111827;
+      --muted:#6b7280;
+      --paper:#ffffff;
+      --soft:#f3f4f6;
+      --accent:#22c55e;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;background:var(--soft);color:var(--ink)}
+    header{position:sticky;top:0;background:linear-gradient(90deg,var(--primary),#2d9ee0);color:white;padding:14px 18px;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+    header .wrap{display:flex;align-items:center;gap:12px;max-width:1200px;margin:auto}
+    header img{height:28px}
+    header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+
+    .container{max-width:1200px;margin:18px auto;display:grid;grid-template-columns:380px 1fr;gap:16px;padding:0 12px}
+    @media (max-width:960px){.container{grid-template-columns:1fr}}
+
+    .card{background:var(--paper);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.06);overflow:hidden}
+    .card .head{padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between}
+    .card .head h3{margin:0;font-size:16px}
+    .card .body{padding:14px 16px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    label{font-size:12px;color:var(--muted)}
+    input, select, textarea{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font:inherit}
+    input:focus, textarea:focus, select:focus{outline:2px solid #bfdbfe;border-color:#93c5fd}
+    .help{font-size:12px;color:var(--muted)}
+
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;cursor:pointer}
+    .btn.primary{background:var(--primary);color:#fff;border-color:transparent}
+    .btn.success{background:var(--accent);color:#fff;border-color:transparent}
+    .btn.danger{background:var(--danger);color:#fff;border-color:transparent}
+    .btn:active{transform:translateY(1px)}
+
+    table{width:100%;border-collapse:collapse}
+    th, td{border:1px solid #e5e7eb;padding:8px;font-size:12px}
+    th{background:#f9fafb;text-align:left}
+
+    .preview-wrap{padding:10px}
+    .sheet{width:210mm;min-height:297mm;background:#fff;margin:auto;box-shadow:0 8px 30px rgba(0,0,0,.08);position:relative}
+    .sheet .p{padding:16mm}
+    .sbi-head{display:flex;align-items:center;gap:12px;justify-content:space-between}
+    .sbi-head img{height:26px}
+    .title{font-weight:700;font-size:20px;color:var(--primary);margin:0}
+    .upload-image{max-height:60px}
+
+    .meta{margin-top:8px;display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+    .meta .box{border:1px solid #e5e7eb;border-radius:10px;padding:10px}
+    .meta h4{margin:0 0 8px;font-size:13px;color:#374151}
+    .meta p{margin:0;font-size:12px;line-height:1.4}
+
+    .statement-range{margin:14px 0 8px;font-weight:600}
+    .txn-table th, .txn-table td{font-size:11px}
+
+    .footnote{margin-top:10px;font-size:10px;color:#6b7280}
+
+    @media print{
+      body{background:#fff}
+      header,.container .card:first-child{display:none}
+      .sheet{box-shadow:none;margin:0}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/2/28/State_Bank_of_India_logo.svg" alt="SBI Logo" />
+      <h1>SBI Statement Generator</h1>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="head">
+        <h3>Enter Details</h3>
+        <div>
+          <button id="btnAddRow" class="btn">+ Add Row</button>
+          <button id="btnClear" class="btn danger">Clear</button>
+        </div>
+      </div>
+      <div class="body">
+        <div class="row">
+          <div>
+            <label>Account Name</label>
+            <input id="accName" placeholder="e.g., Mr. Rahul Sharma" />
+          </div>
+          <div>
+            <label>Address (line)</label>
+            <input id="accAddr" placeholder="Address line" />
+          </div>
+        </div>
+        <div class="row-4" style="margin-top:10px">
+          <div>
+            <label>Date</label>
+            <input id="stmtDate" type="date" />
+          </div>
+          <div>
+            <label>Account Number</label>
+            <input id="accNo" placeholder="XXXXXXXXXXXX" />
+          </div>
+          <div>
+            <label>Branch</label>
+            <input id="branch" placeholder="Branch Name" />
+          </div>
+          <div>
+            <label>IFSC</label>
+            <input id="ifsc" placeholder="SBIN000000" />
+          </div>
+        </div>
+        <div class="row-3" style="margin-top:10px">
+          <div>
+            <label>MICR</label>
+            <input id="micr" placeholder="XXXXXXX" />
+          </div>
+          <div>
+            <label>CIF No.</label>
+            <input id="cif" placeholder="XXXXXXXX" />
+          </div>
+          <div>
+            <label>Opening Balance (₹)</label>
+            <input id="openingBal" type="number" step="0.01" value="0" />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label>Upload Image (Logo/Seal)</label>
+          <input type="file" id="imgUpload" accept="image/*" />
+        </div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid #e5e7eb" />
+        <h4 style="margin:6px 0 8px">Transactions</h4>
+        <div class="help">Fill rows below. Debit = money out (−). Credit = money in (+).</div>
+
+        <div style="overflow:auto;max-height:280px;border:1px solid #e5e7eb;border-radius:12px;margin-top:8px">
+          <table id="txnInput" style="min-width:900px">
+            <thead>
+              <tr>
+                <th style="width:120px">Txn Date</th>
+                <th>Description</th>
+                <th style="width:140px">Ref/Cheque No.</th>
+                <th style="width:120px">Debit (₹)</th>
+                <th style="width:120px">Credit (₹)</th>
+                <th style="width:80px">Del</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button id="btnPreview" class="btn">Refresh Preview</button>
+          <button id="btnPDF" class="btn primary">Download PDF</button>
+          <button id="btnPrint" class="btn success">Print</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>Live Preview (A4)</h3></div>
+      <div class="preview-wrap">
+        <div id="sheet" class="sheet">
+          <div class="p">
+            <div class="sbi-head">
+              <div style="display:flex;align-items:center;gap:12px">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/28/State_Bank_of_India_logo.svg" alt="SBI" />
+                <h2 class="title">STATE BANK OF INDIA</h2>
+              </div>
+              <img id="pvImage" class="upload-image" style="display:none" />
+            </div>
+
+            <div class="meta" style="margin-top:12px">
+              <div class="box" id="box-left">
+                <h4>Account Name & Address</h4>
+                <p id="pvName">—</p>
+                <p id="pvAddr" style="white-space:pre-wrap">—</p>
+              </div>
+              <div class="box">
+                <h4>Account Details</h4>
+                <p><b>Date:</b> <span id="pvDate">—</span></p>
+                <p><b>Account No:</b> <span id="pvAcc">—</span></p>
+                <p><b>Branch:</b> <span id="pvBranch">—</span></p>
+                <p><b>IFSC:</b> <span id="pvIFSC">—</span></p>
+                <p><b>MICR:</b> <span id="pvMICR">—</span></p>
+                <p><b>CIF No:</b> <span id="pvCIF">—</span></p>
+              </div>
+            </div>
+
+            <div class="statement-range">Account Statement</div>
+            <table class="txn-table" id="pvTable">
+              <thead>
+                <tr>
+                  <th style="width:90px">Txn Date</th>
+                  <th>Description</th>
+                  <th style="width:130px">Ref/Cheque No.</th>
+                  <th style="width:90px">Debit (₹)</th>
+                  <th style="width:90px">Credit (₹)</th>
+                  <th style="width:100px">Balance (₹)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="footnote">
+              This is a system generated statement. For any discrepancy, contact your branch.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    const $ = (q,ctx=document)=>ctx.querySelector(q);
+    const $$ = (q,ctx=document)=>Array.from(ctx.querySelectorAll(q));
+
+    const tbody = $('#txnInput tbody');
+    const pvImage = $('#pvImage');
+
+    function addRow(data={date:'',desc:'',ref:'',debit:'',credit:''}){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="date" value="${data.date||''}"></td>
+        <td><input placeholder="Description" value="${data.desc||''}"></td>
+        <td><input placeholder="Ref/Cheque No." value="${data.ref||''}"></td>
+        <td><input type="number" step="0.01" value="${data.debit||''}"></td>
+        <td><input type="number" step="0.01" value="${data.credit||''}"></td>
+        <td style="text-align:center"><button class="btn danger btnDel">×</button></td>`;
+      tbody.appendChild(tr);
+    }
+
+    for(let i=0;i<3;i++) addRow();
+
+    $('#btnAddRow').addEventListener('click',()=>addRow());
+    tbody.addEventListener('click',e=>{ if(e.target.classList.contains('btnDel')) e.target.closest('tr').remove(); });
+
+    $('#btnClear').addEventListener('click',()=>{
+      $$('#txnInput tbody tr').forEach(r=>r.remove());
+      addRow();
+    });
+
+    function toCurrency(n){
+      if(n===null||n===undefined||n==='') return '';
+      const num = Number(n);
+      return num.toLocaleString('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2});
+    }
+
+    function refreshPreview(){
+      $('#pvName').textContent = $('#accName').value || '—';
+      $('#pvAddr').textContent = $('#accAddr').value || '—';
+      $('#pvDate').textContent = $('#stmtDate').value || '—';
+      $('#pvAcc').textContent = $('#accNo').value || '—';
+      $('#pvBranch').textContent = $('#branch').value || '—';
+      $('#pvIFSC').textContent = $('#ifsc').value || '—';
+      $('#pvMICR').textContent = $('#micr').value || '—';
+      $('#pvCIF').textContent = $('#cif').value || '—';
+
+      const opening = Number($('#openingBal').value || 0);
+      const pvBody = $('#pvTable tbody');
+      pvBody.innerHTML = '';
+
+      let bal = opening;
+      const headRow = document.createElement('tr');
+      headRow.innerHTML = `<td></td><td><b>Opening Balance</b></td><td></td><td></td><td></td><td>${toCurrency(bal)}</td>`;
+      pvBody.appendChild(headRow);
+
+      const rows = $$('#txnInput tbody tr').map(tr=>{
+        const [d,desc,ref,deb,cred] = $$('input',tr).map(i=>i.value.trim());
+        return {d,desc,ref,deb:Number(deb||0),cred:Number(cred||0)}
+      }).filter(r=>r.d||r.desc||r.ref||r.deb||r.cred);
+
+      rows.sort((a,b)=> (a.d||'9999-99-99').localeCompare(b.d||'9999-99-99'));
+
+      for(const r of rows){
+        bal = bal - (r.deb||0) + (r.cred||0);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.d||''}</td>
+          <td>${r.desc||''}</td>
+          <td>${r.ref||''}</td>
+          <td>${r.deb?toCurrency(r.deb):''}</td>
+          <td>${r.cred?toCurrency(r.cred):''}</td>
+          <td>${toCurrency(bal)}</td>`;
+        pvBody.appendChild(tr);
+      }
+    }
+
+    $('#btnPreview').addEventListener('click', refreshPreview);
+    ['accName','accAddr','stmtDate','accNo','branch','ifsc','micr','cif','openingBal']
+      .forEach(id=>$('#'+id).addEventListener('input',refreshPreview));
+    tbody.addEventListener('input',()=>{ refreshPreview(); });
+
+    refreshPreview();
